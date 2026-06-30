@@ -43,7 +43,7 @@ npm run typecheck
 
 ## 构建流程
 
-本项目参考 [oicpp-sample-tester](https://github.com/SuperUseryjh/static) 的架构，采用三段式构建：
+本项目参考 [oicpp-sample-tester](https://github.com/SuperUseryjh/sample-fetch) 的架构，采用三段式构建：
 
 1. `tsc` 将 `src/` 编译到 `dist/`。
 2. `esbuild` 将 `dist/main.js` 打包为 `dist/bundle.js`。
