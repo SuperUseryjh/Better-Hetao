@@ -61,15 +61,21 @@ export function getZone(): 'cpp' | 'python' {
 }
 
 export function getAuthorization(): string {
-  const savedAuth = GM_getValue<string>('authorization', '');
-  if (savedAuth) {
-    return savedAuth;
-  }
+  const manual = GM_getValue<string>('authorization', '');
+  if (manual) return manual;
+
+  const ls = localStorage.getItem('authorization');
+  if (ls) return ls;
+
+  const ss = sessionStorage.getItem('authorization');
+  if (ss) return ss;
 
   const cookieRow = document.cookie
     .split('; ')
     .find((row) => row.startsWith('authorization='));
-  return cookieRow ? cookieRow.split('=')[1] : '';
+  if (cookieRow) return cookieRow.split('=')[1];
+
+  return '';
 }
 
 export function isProblemDetailPage(): boolean {

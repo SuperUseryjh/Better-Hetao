@@ -62,6 +62,41 @@ export function checkUpdate(): void {
   });
 }
 
+async function requestProblemDetail(url: string, headers: Record<string, string>): Promise<ProblemDetailResponse> {
+  // 优先使用 fetch + credentials: 'include'，让浏览器自动带上 HttpOnly cookie
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}: ${res.statusText}\n${text}`);
+    }
+    return JSON.parse(text) as ProblemDetailResponse;
+  } catch (fetchErr) {
+    log('Fetch failed, falling back to GM_xmlhttpRequest:', fetchErr);
+  }
+
+  // fallback：使用 GM_xmlhttpRequest
+  const response = await new Promise<GMResponse>((resolve, reject) => {
+    GM_xmlhttpRequest({
+      method: 'GET',
+      url,
+      headers,
+      anonymous: false,
+      onload: (response) => resolve(response),
+      onerror: (error) => reject(error),
+    });
+  });
+
+  if (response.status !== 200) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}\n${response.responseText}`);
+  }
+  return JSON.parse(response.responseText) as ProblemDetailResponse;
+}
+
 export async function copyMarkdown(): Promise<void> {
   const pid = getProblemId();
   const cid = getContestId();
@@ -74,22 +109,16 @@ export async function copyMarkdown(): Promise<void> {
   const cidParam = cid ? `&cid=${encodeURIComponent(cid)}` : '';
   const apiUrl = cid ? CONFIG.CONTEST_PROBLEM_DETAIL_API : CONFIG.PROBLEM_DETAIL_API;
   const url = `${apiUrl}?problemId=${encodeURIComponent(pid)}${cidParam}`;
+  const auth = getAuthorization();
+  const headers: Record<string, string> = {
+    'hetao-oj-zone': zone,
+  };
+  if (auth) {
+    headers.authorization = auth;
+  }
 
   try {
-    const response = await new Promise<GMResponse>((resolve, reject) => {
-      GM_xmlhttpRequest({
-        method: 'GET',
-        url,
-        headers: {
-          authorization: getAuthorization(),
-          'hetao-oj-zone': zone,
-        },
-        onload: (response) => resolve(response),
-        onerror: (error) => reject(error),
-      });
-    });
-
-    const data = JSON.parse(response.responseText) as ProblemDetailResponse;
+    const data = await requestProblemDetail(url, headers);
     if (data.errCode === 0 && data.data?.problemBaseVO.content) {
       await navigator.clipboard.writeText(data.data.problemBaseVO.content);
       showToast('题面markdown已复制到剪贴板！');

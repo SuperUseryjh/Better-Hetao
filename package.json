@@ -1,6 +1,6 @@
 {
   "name": "better-hetao-userscript",
-  "version": "1.0.0-alpha1",
+  "version": "1.0.0",
   "description": "更好的核桃 OJ（Tampermonkey 插件）",
   "main": "dist/HTOJ-better.user.js",
   "type": "module",

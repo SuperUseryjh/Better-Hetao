@@ -1,8 +1,11 @@
 import { checkUpdate, copyMarkdown } from './api.js';
+import { initAuthInterceptor } from './authInterceptor.js';
 import { sendToCPH } from './cph.js';
 import { extractSamples } from './samples.js';
 import { createButton, createSettingsElements, injectStyles } from './ui.js';
 import { error, getTitleElement, isProblemDetailPage, log, waitElement } from './utils.js';
+
+initAuthInterceptor();
 
 function insertButtons(): void {
   if (!isProblemDetailPage()) {

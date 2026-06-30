@@ -13,6 +13,7 @@ export interface GMRequestOptions {
   url: string;
   headers?: Record<string, string>;
   data?: string;
+  anonymous?: boolean;
   onload?: (response: GMResponse) => void;
   onerror?: (error: unknown) => void;
 }
